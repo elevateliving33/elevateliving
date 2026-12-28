@@ -35,9 +35,43 @@ const STATS = [
 ];
 
 const STEPS = [
-  { n: "01", title: "You tell us." },
-  { n: "02", title: "We set it up." },
-  { n: "03", title: "You get paid.", accent: true },
+  {
+    n: "01",
+    title: "Requirements gathering",
+    body: "Tell us about your property and your goals. We assess it, agree a pricing strategy and send your income estimate within 24 hours.",
+  },
+  {
+    n: "02",
+    title: "Property set-up",
+    body: "We take care of the photography, the listing, and the cleaning and maintenance schedules. Most homes are live within 7 days.",
+  },
+  {
+    n: "03",
+    title: "Guests stay, you get paid",
+    body: "We run bookings, guests and upkeep around the clock. You receive your income, with regular performance reports.",
+    accent: true,
+  },
+];
+
+/** The headline terms in the at-a-glance card. */
+const KEY_TERMS = [
+  { value: "3", unit: "months", label: "Minimum term" },
+  { value: "30", unit: "days", label: "Notice after that" },
+  { value: "28", unit: "nights", label: "Owner stays a year, with 28 days’ notice" },
+];
+
+const GLANCE = [
+  {
+    label: "Who we are",
+    text: `Elevate Living Estates, a short-let management company running homes in London and Northampton. Company no. ${CONTACT.companyNumber}.`,
+  },
+  { label: "Packages", text: "Full management, co-hosting (you stay involved) or guaranteed rent (a fixed monthly income)." },
+  {
+    label: "Fees",
+    text: "Management from 12%, co-hosting from 10%, and no fees on guaranteed rent. Your estimate sets out the exact fee, with no hidden extras.",
+  },
+  { label: "Paid", text: "Monthly, with a report on how your property is performing." },
+  { label: "Repairs", text: "We arrange small repairs for you, and speak to you first about anything larger." },
 ];
 
 function JsonLd() {
@@ -48,7 +82,7 @@ function JsonLd() {
       name: "Elevate Living Estates",
       url: CONTACT.website,
       telephone: "+443330507939",
-      email: CONTACT.email,
+      email: CONTACT.landlordEmail,
       sameAs: [CONTACT.instagram, CONTACT.tiktok, CONTACT.youtube],
     },
     {
@@ -107,10 +141,10 @@ export default function OnboardingPage() {
               {STATS.map((s, i) => (
                 <div key={s.label} data-reveal style={d(i + 1)} className="flex flex-col-reverse justify-end border-l border-white/15 pl-5 lg:pl-7">
                   <dt className="mt-3 text-sm text-white/65">{s.label}</dt>
-                  <dd className="font-display text-[clamp(2.5rem,min(1rem+3.6vw,9vh),5.25rem)] font-extrabold leading-none tracking-[-0.05em]">
+                  <dd className="font-display text-[clamp(2.5rem,min(1rem+3.6vw,9vh),5.25rem)] font-semibold leading-none tracking-[-0.04em]">
                     {s.prefix && <span className="mr-2 align-middle font-sans text-sm font-medium tracking-normal text-white/60">{s.prefix}</span>}
                     {s.still ? <span className="tabular-nums">{s.value}</span> : <CountUp value={s.value} />}
-                    {s.suffix && <span className="ml-2 text-[0.42em] font-bold tracking-[-0.02em] text-white/70">{s.suffix}</span>}
+                    {s.suffix && <span className="ml-2 text-[0.42em] font-medium tracking-[-0.02em] text-white/70">{s.suffix}</span>}
                   </dd>
                 </div>
               ))}
@@ -123,8 +157,8 @@ export default function OnboardingPage() {
           <div className={WRAP}>
             <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
               <h2 id="how-title" data-reveal className="text-mega text-navy-950">
-                Three steps.
-                <span className="block text-brand-500">Then you earn.</span>
+                How does it work?
+                <span className="block text-brand-500">Three simple steps.</span>
               </h2>
               <div data-reveal style={d(1)} className="lg:pb-2">
                 <StartButton>Start step one</StartButton>
@@ -139,7 +173,7 @@ export default function OnboardingPage() {
                   <span
                     aria-hidden
                     data-fill
-                    className={`block font-display text-[clamp(5rem,min(2rem+8vw,22vh),11.5rem)] font-extrabold leading-[0.8] tracking-[-0.06em] ${
+                    className={`block font-display text-[clamp(4.5rem,min(2rem+6vw,17vh),9rem)] font-semibold leading-[0.8] tracking-[-0.05em] ${
                       s.accent
                         ? "text-brand-500 [-webkit-text-stroke:2px_var(--color-brand-500)]"
                         : "text-navy-950 [-webkit-text-stroke:2px_var(--color-navy-950)]"
@@ -147,9 +181,10 @@ export default function OnboardingPage() {
                   >
                     {s.n}
                   </span>
-                  <h3 className="mt-5 text-[clamp(1.625rem,min(1rem+1.6vw,4.6vh),2.75rem)] font-bold leading-tight tracking-[-0.03em] text-navy-950">
+                  <h3 className="mt-5 text-[clamp(1.5rem,min(1rem+1vw,3.8vh),2.125rem)] font-semibold leading-tight tracking-[-0.02em] text-navy-950">
                     {s.title}
                   </h3>
+                  <p className="mt-3 max-w-[36ch] text-[15px] leading-relaxed text-muted lg:text-base">{s.body}</p>
                 </li>
               ))}
             </ol>
@@ -187,7 +222,58 @@ export default function OnboardingPage() {
           </div>
         </section>
 
-        {/* 05 FAQ */}
+        {/* 05 AT A GLANCE: who we are and the terms, in plain facts landlords (and search engines) can lift. */}
+        <section id="at-a-glance" aria-labelledby="glance-title" className="screen-section grain relative overflow-clip bg-brand-500 text-white">
+          <Glow className="-right-32 -top-48 bg-brand-300/60" />
+          <Glow className="-bottom-56 -left-40 bg-brand-700/70" />
+          <div className={`${WRAP} grid items-center gap-10 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-[clamp(2.5rem,5vw,5.5rem)]`}>
+            <div data-reveal>
+              <h2 id="glance-title" className="text-mega">
+                Elevate Living
+                <span className="block text-navy-950">at a glance.</span>
+              </h2>
+              <div className="mt-[clamp(1.75rem,5vh,3rem)] flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                <a
+                  href="#estimate"
+                  data-start-estimate
+                  className="group inline-flex h-[3.75rem] items-center justify-center gap-3 rounded-full bg-white pl-8 pr-2 text-[17px] font-semibold text-navy-950 shadow-[0_18px_40px_-14px_rgba(4,25,42,0.55)] transition hover:bg-navy-950 hover:text-white"
+                >
+                  {CTA}
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-500 text-white transition group-hover:translate-x-0.5">
+                    <ArrowRight className="h-5 w-5" aria-hidden />
+                  </span>
+                </a>
+              </div>
+            </div>
+            <div
+              data-reveal
+              style={d(1)}
+              className="rounded-[28px] bg-white p-6 text-navy-950 shadow-[0_40px_80px_-40px_rgba(4,25,42,0.6)] sm:p-8 lg:p-[clamp(1.5rem,4vh,2.5rem)]"
+            >
+              <dl className="grid grid-cols-3 gap-3 sm:gap-6">
+                {KEY_TERMS.map((t) => (
+                  <div key={t.label} className="flex flex-col-reverse justify-end">
+                    <dt className="mt-2 text-[13px] leading-snug text-muted sm:text-sm">{t.label}</dt>
+                    <dd className="font-display text-[clamp(1.75rem,min(1rem+2vw,6vh),3.25rem)] font-semibold leading-none tracking-[-0.035em]">
+                      {t.value}
+                      <span className="ml-1.5 inline-block text-[0.45em] font-medium tracking-normal text-brand-600">{t.unit}</span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <dl className="mt-[clamp(1.25rem,3vh,2rem)] divide-y divide-navy-900/10 border-t border-navy-900/10">
+                {GLANCE.map((g) => (
+                  <div key={g.label} className="grid gap-1 py-[clamp(0.75rem,1.7vh,1.125rem)] sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-6">
+                    <dt className="text-[15px] font-semibold">{g.label}</dt>
+                    <dd className="text-[15px] leading-relaxed text-muted">{g.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        {/* 06 FAQ */}
         <section id="faq" aria-labelledby="faq-title" className="screen-section grain relative overflow-clip bg-navy-950 text-white">
           <Glow className="-left-40 -top-40 bg-brand-500/20" />
           <div className={`${WRAP} grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-[clamp(2.5rem,6vw,6rem)]`}>
@@ -199,7 +285,7 @@ export default function OnboardingPage() {
               <div className="mt-[clamp(1.75rem,5vh,3rem)] flex flex-wrap gap-3">
                 <a
                   href={CONTACT.phoneHref}
-                  className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-bold text-navy-950 transition hover:bg-brand-50"
+                  className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-semibold text-navy-950 transition hover:bg-brand-50"
                 >
                   <Phone className="h-4 w-4" aria-hidden />
                   <span className="tabular-nums">{CONTACT.phone}</span>
@@ -222,38 +308,7 @@ export default function OnboardingPage() {
         </section>
       </main>
 
-      {/* Final call to action + footer share the last screen. */}
-      <div className="flex flex-col lg:min-h-[calc(100svh-var(--header-h))]">
-        <section aria-labelledby="cta-title" className="grain relative flex flex-1 items-center overflow-clip bg-brand-500 py-16 text-white lg:py-[clamp(2.5rem,7vh,5rem)]">
-          <Glow className="-right-32 -top-48 bg-brand-300/60" />
-          <Glow className="-bottom-56 -left-40 bg-brand-700/70" />
-          <div className={WRAP}>
-            <h2 id="cta-title" data-reveal className="max-w-[18ch] text-giant">
-              Stop leaving money <span className="text-navy-950">on the table.</span>
-            </h2>
-            <div data-reveal style={d(1)} className="mt-[clamp(2rem,6vh,3.5rem)] flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-              <a
-                href="#estimate"
-                data-start-estimate
-                className="group inline-flex h-[3.75rem] items-center justify-center gap-3 rounded-full bg-white pl-8 pr-2 text-[17px] font-bold text-navy-950 shadow-[0_18px_40px_-14px_rgba(4,25,42,0.55)] transition hover:bg-navy-950 hover:text-white"
-              >
-                {CTA}
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-500 text-white transition group-hover:translate-x-0.5">
-                  <ArrowRight className="h-5 w-5" aria-hidden />
-                </span>
-              </a>
-              <a
-                href={CONTACT.phoneHref}
-                className="inline-flex h-[3.75rem] items-center justify-center gap-2 rounded-full px-7 text-[17px] font-semibold text-white ring-2 ring-white/40 transition hover:bg-white/10"
-              >
-                <Phone className="h-5 w-5" aria-hidden />
-                <span className="tabular-nums">{CONTACT.phone}</span>
-              </a>
-            </div>
-          </div>
-        </section>
-        <LandingFooter />
-      </div>
+      <LandingFooter />
 
       <MobileCta label={CTA} />
       <MetaPixel />
@@ -273,7 +328,7 @@ function HeroIntro() {
       </p>
       <h1
         id="hero-title"
-        className="mt-[clamp(1rem,3vh,1.75rem)] text-[length:min(16.5cqw,13vh)] font-extrabold leading-[0.9] tracking-[-0.05em] text-navy-950"
+        className="mt-[clamp(1rem,3vh,1.75rem)] text-[length:min(16.5cqw,13vh)] font-semibold leading-[0.95] tracking-[-0.04em] text-navy-950"
       >
         More income.
         <span className="block text-brand-500">Zero hassle.</span>
@@ -288,7 +343,7 @@ function StartButton({ children }: { children: string }) {
     <a
       href="#estimate"
       data-start-estimate
-      className="group inline-flex h-[3.75rem] items-center gap-3 rounded-full bg-navy-950 pl-8 pr-2 text-[17px] font-bold text-white shadow-[0_18px_40px_-16px_rgba(4,25,42,0.6)] transition hover:bg-brand-500"
+      className="group inline-flex h-[3.75rem] items-center gap-3 rounded-full bg-navy-950 pl-8 pr-2 text-[17px] font-semibold text-white shadow-[0_18px_40px_-16px_rgba(4,25,42,0.6)] transition hover:bg-brand-500"
     >
       {children}
       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-500 text-white transition group-hover:bg-white group-hover:text-brand-600">
@@ -317,7 +372,7 @@ function LandingHeader() {
           <a
             href="#estimate"
             data-start-estimate
-            className="hidden h-10 items-center rounded-full bg-brand-500 px-5 text-sm font-bold text-white transition hover:bg-brand-600 lg:inline-flex"
+            className="hidden h-10 items-center rounded-full bg-brand-500 px-5 text-sm font-semibold text-white transition hover:bg-brand-600 lg:inline-flex"
           >
             Free estimate
           </a>
@@ -329,13 +384,13 @@ function LandingHeader() {
 
 function LandingFooter() {
   return (
-    <footer className="bg-navy-950 text-white/70">
+    <footer className="border-t border-white/10 bg-navy-950 text-white/70">
       <div className={`${WRAP} flex flex-col gap-6 py-8 lg:flex-row lg:items-center lg:justify-between`}>
         <Image src="/brand/elevate-logo-white.png" alt="Elevate Living Estates" width={1777} height={781} className="h-9 w-auto self-start lg:self-auto" />
         <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
           <li>
-            <a href={CONTACT.emailHref} className="break-all hover:text-white">
-              {CONTACT.email}
+            <a href={`mailto:${CONTACT.landlordEmail}`} className="break-all hover:text-white">
+              {CONTACT.landlordEmail}
             </a>
           </li>
           <li>

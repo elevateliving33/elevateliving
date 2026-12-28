@@ -4,6 +4,8 @@ export const CONTACT = {
   phoneHref: "tel:+443330507939",
   email: "enquiries@elevatelivingestates.com",
   emailHref: "mailto:enquiries@elevatelivingestates.com",
+  /** Partnerships team: landlord enquiries from the landing page. */
+  landlordEmail: "partners@elevatelivingestates.com",
   /** Data protection contact, from the privacy policy. */
   privacyEmail: "hello@elevatelivingestates.com",
   whatsappHref: "https://wa.me/447413673663",

@@ -61,15 +61,15 @@
   --text-stat--line-height: 1;
   --text-stat--letter-spacing: -0.03em;
 
-  /* Landing page: heavy, oversized statements (sized by width AND height, so a section still fits one screen). */
+  /* Landing page: large, softly weighted statements (sized by width AND height, so a section still fits one screen). */
   --text-mega: clamp(2.5rem, min(1rem + 4.6vw, 9.5vh), 6.25rem);
-  --text-mega--line-height: 0.94;
-  --text-mega--letter-spacing: -0.045em;
-  --text-mega--font-weight: 800;
+  --text-mega--line-height: 1;
+  --text-mega--letter-spacing: -0.035em;
+  --text-mega--font-weight: 600;
   --text-giant: clamp(2.5rem, min(0.75rem + 8.2vw, 16vh), 9.5rem);
-  --text-giant--line-height: 0.95;
-  --text-giant--letter-spacing: -0.05em;
-  --text-giant--font-weight: 800;
+  --text-giant--line-height: 1;
+  --text-giant--letter-spacing: -0.04em;
+  --text-giant--font-weight: 600;
 
   --animate-step-in: step-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-step-back: step-back 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;

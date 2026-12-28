@@ -780,7 +780,9 @@ export function EstimateFlow({ intro, introFooter, startLabel = "Get my free est
                               name="goal"
                               legend={<span className="sr-only">Your main goal</span>}
                               legendClassName="mb-0"
-                              variant="row"
+                              variant="card"
+                              columns="grid-cols-2"
+                              indicator={false}
                               showKeys
                               options={GOAL_OPTIONS}
                               value={answers.goal}

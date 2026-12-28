@@ -75,9 +75,10 @@ export function HomesCarousel({ children, wrap }: { children?: ReactNode; wrap: 
         </div>
       </div>
 
+      {/* overflow-y-hidden: cards waiting to reveal sit lower, which would make the strip scroll vertically and trap the wheel. */}
       <ul
         ref={listRef}
-        className={`mt-[clamp(1.5rem,4.5vh,3.25rem)] flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [scrollbar-width:none] ${PAD}`}
+        className={`mt-[clamp(1.5rem,4.5vh,3.25rem)] flex snap-x snap-mandatory gap-4 overflow-x-auto overflow-y-hidden pb-2 [scrollbar-width:none] ${PAD}`}
       >
         {PROPERTIES.map((p, i) => (
           <li
