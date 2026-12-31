@@ -3,6 +3,6 @@
 [build.environment]
   # ADMIN_USERNAME is an ordinary word that also appears in route names such as
   # /admin, so Netlify's secret scan matches it all over the build and fails the
-  # deploy. Only the username is exempt: passwords, keys and database URLs are
-  # still scanned.
-  SECRETS_SCAN_OMIT_KEYS = "ADMIN_USERNAME"
+  # deploy. The others are public or plain settings that end up in pages or code.
+  # Passwords, keys, webhook links and database URLs are still scanned.
+  SECRETS_SCAN_OMIT_KEYS = "ADMIN_USERNAME,APP_URL,DATABASE_SSL,STORAGE_DRIVER,S3_REGION,S3_FORCE_PATH_STYLE,NEXT_PUBLIC_META_PIXEL_ID,META_GRAPH_API_VERSION"

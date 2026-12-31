@@ -19,6 +19,10 @@ export function getPool(): Pool {
   if (!globalThis.__elevatePgPool) {
     globalThis.__elevatePgPool = new Pool({
       connectionString: getDatabaseUrl(),
+      // Fail rather than hang: pages fall back to their built-in SEO text, but a
+      // connection that never answers would time out the whole build.
+      connectionTimeoutMillis: 8_000,
+      query_timeout: 10_000,
       ssl:
         process.env.DATABASE_SSL === "true"
           ? { rejectUnauthorized: false }

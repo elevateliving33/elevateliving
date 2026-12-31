@@ -57,7 +57,7 @@ See **[docs/zapier-migration.md](docs/zapier-migration.md)** for swapping each Z
 
 Any Node host that runs Next.js 16 works, plus a managed Postgres. Set `DATABASE_SSL=true` for providers that need it. Required in production: `APP_URL`, `DATABASE_URL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` (`openssl rand -hex 32`), and the Zapier URLs. For Meta ads: `NEXT_PUBLIC_META_PIXEL_ID` and `META_CAPI_ACCESS_TOKEN` (the Pixel ID is baked in at build time, so rebuild after setting it).
 
-On Netlify, `netlify.toml` exempts `ADMIN_USERNAME` from secret scanning, because the word also appears in route names. Don't mark `APP_URL` or `NEXT_PUBLIC_META_PIXEL_ID` as secret: both end up in public pages, so the scan would fail the build.
+On Netlify, `netlify.toml` exempts plain settings such as `ADMIN_USERNAME` and `APP_URL` from secret scanning, because their values also appear in pages and code. `ADMIN_PASSWORD` is still scanned, so a common word as the password fails the build: use a long random one. If the database can't be reached during a build, pages use their built-in SEO text and the build carries on.
 
 ## Security
 
