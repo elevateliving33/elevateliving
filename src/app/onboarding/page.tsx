@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, MessageCircle, Phone } from "lucide-react";
+import { ArrowRight, CircleCheck, MessageCircle, Phone } from "lucide-react";
 import { EstimateFlow } from "@/components/enquiry/EstimateFlow";
 import { CountUp } from "@/components/landing/CountUp";
 import { Faq } from "@/components/landing/Faq";
@@ -14,6 +14,7 @@ import { CookieSettingsLink } from "@/components/analytics/CookieSettingsLink";
 import { MetaPixel } from "@/components/analytics/MetaPixel";
 import { Glow, OfferStrip, WRAP, d } from "@/components/site/ui";
 import { LANDLORD_FAQS as FAQS } from "@/content/faqs";
+import { LANDLORD_STEPS, NO_FIXED_CONTRACT } from "@/content/landlord-steps";
 import { CONTACT, OFFER_BAR } from "@/lib/site-content";
 import { pageMetadata } from "@/lib/seo";
 
@@ -34,29 +35,17 @@ const STATS = [
   { value: "99%", label: "Of the work, done for you" },
 ];
 
-const STEPS = [
-  {
-    n: "01",
-    title: "Requirements gathering",
-    body: "Tell us about your property and your goals. We assess it, agree a pricing strategy and send your income estimate within 24 hours.",
-  },
-  {
-    n: "02",
-    title: "Property set-up",
-    body: "We take care of the photography, the listing, and the cleaning and maintenance schedules. Most homes are live within 7 days.",
-  },
-  {
-    n: "03",
-    title: "Guests stay, you get paid",
-    body: "We run bookings, guests and upkeep around the clock. You receive your income, with regular performance reports.",
-    accent: true,
-  },
-];
+const STEPS = LANDLORD_STEPS.map((s, i) => ({
+  n: `0${i + 1}`,
+  title: s.title,
+  body: s.body,
+  accent: i === LANDLORD_STEPS.length - 1,
+}));
 
 /** The headline terms in the at-a-glance card. */
 const KEY_TERMS = [
-  { value: "3", unit: "months", label: "Minimum term" },
-  { value: "30", unit: "days", label: "Notice after that" },
+  { value: "0", unit: "months", label: "Minimum term: no fixed contract" },
+  { value: "30", unit: "days", label: "Notice to leave, at any time" },
   { value: "28", unit: "nights", label: "Owner stays a year, with 28 days’ notice" },
 ];
 
@@ -69,6 +58,10 @@ const GLANCE = [
   {
     label: "Fees",
     text: "Management from 12%, co-hosting from 10%, and no fees on guaranteed rent. Your estimate sets out the exact fee, with no hidden extras.",
+  },
+  {
+    label: "Contract",
+    text: "No fixed contract on management or co-hosting: leave any time with 30 days' notice. Guaranteed rent is a lease, with the term agreed with you.",
   },
   { label: "Paid", text: "Monthly, with a report on how your property is performing." },
   { label: "Repairs", text: "We arrange small repairs for you, and speak to you first about anything larger." },
@@ -121,7 +114,16 @@ export default function OnboardingPage() {
         >
           <div aria-hidden className="pointer-events-none absolute -left-48 top-1/3 -z-10 h-[30rem] w-[30rem] rounded-full bg-brand-200/45 blur-3xl" />
           <div aria-hidden className="pointer-events-none absolute -right-40 -top-32 -z-10 h-[34rem] w-[34rem] rounded-full bg-navy-200/55 blur-3xl" />
-          <EstimateFlow intro={<HeroIntro />} startLabel={CTA} />
+          <EstimateFlow
+            intro={<HeroIntro />}
+            introFooter={
+              <p className="mt-6 flex items-center gap-2 text-[15px] font-medium text-navy-900 max-sm:justify-center">
+                <CircleCheck className="h-[18px] w-[18px] shrink-0 text-brand-500" aria-hidden />
+                {NO_FIXED_CONTRACT}
+              </p>
+            }
+            startLabel={CTA}
+          />
         </section>
 
         {/* 01 THE PAIN, STRUCK OUT */}

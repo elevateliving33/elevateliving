@@ -29,7 +29,7 @@ export const ESTIMATE_PATH = "/onboarding";
 /** Strip across the top of the landing page. Swap in a seasonal offer here. */
 export const OFFER_BAR = {
   text: "Free short-let income estimate within 24 hours",
-  detail: "Management from 12% · Most homes live within 7 days",
+  detail: "Management from 12% · No fixed contract · Most homes live within 7 days",
 };
 
 /** Strip across the top of the main site, for guests. */

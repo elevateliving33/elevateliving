@@ -57,6 +57,17 @@ See **[docs/zapier-migration.md](docs/zapier-migration.md)** for swapping each Z
 
 Any Node host that runs Next.js 16 works, plus a managed Postgres. Set `DATABASE_SSL=true` for providers that need it. Required in production: `APP_URL`, `DATABASE_URL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` (`openssl rand -hex 32`), and the Zapier URLs. For Meta ads: `NEXT_PUBLIC_META_PIXEL_ID` and `META_CAPI_ACCESS_TOKEN` (the Pixel ID is baked in at build time, so rebuild after setting it).
 
+On Netlify, `netlify.toml` exempts `ADMIN_USERNAME` from secret scanning, because the word also appears in route names. Don't mark `APP_URL` or `NEXT_PUBLIC_META_PIXEL_ID` as secret: both end up in public pages, so the scan would fail the build.
+
+## Security
+
+- **Sign-in:** 10 attempts per connection every 15 minutes; a correct password resets the count. Sign-in needs the database and stays closed without it.
+- **Sessions:** last 7 days. Changing `ADMIN_USERNAME`, `ADMIN_PASSWORD` or `ADMIN_SESSION_SECRET` (then redeploying) signs everyone out.
+- **Enquiry form:** 10 completed website enquiries per connection per hour. Team call intake has no limit.
+- **Changing the limits:** `src/lib/rate-limit.ts`. The counts are in the `rate_limits` table. It reads the visitor's address from Netlify's own header, so check `getClientIp` before moving to another host.
+- **Browser security headers:** `next.config.ts`. A new third-party script, embed or API called from the browser must be added to the Content-Security-Policy there, or the browser will block it.
+- **CSV export:** cells that a spreadsheet would run as a formula start with an apostrophe (`src/lib/csv.ts`).
+
 ## Cut-over checklist (before the Fillout renewal on 1 Jan)
 
 1. Deploy, set env vars, change the team password.

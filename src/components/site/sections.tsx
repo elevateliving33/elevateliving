@@ -134,7 +134,15 @@ export function CtaPanel({
 }
 
 /** "Still have a question?" card with the ways to reach the team. */
-export function ContactCard({ title = "Still have a question?", body = "Talk to a real person on the Elevate team." }: { title?: string; body?: string }) {
+export function ContactCard({
+  title = "Still have a question?",
+  body = "Talk to a real person on the Elevate team.",
+  email = CONTACT.email,
+}: {
+  title?: string;
+  body?: string;
+  email?: string;
+}) {
   return (
     <div className="grain relative overflow-hidden rounded-3xl bg-navy-950 p-6 text-white sm:p-7">
       <Glow size="h-56 w-56" className="-right-24 -top-24 bg-brand-500/30" />
@@ -154,7 +162,7 @@ export function ContactCard({ title = "Still have a question?", body = "Talk to 
           <MessageCircle className="h-4 w-4" aria-hidden />
           WhatsApp
         </a>
-        <a href={CONTACT.emailHref} className="inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium text-white ring-1 ring-white/25 transition hover:bg-white/10">
+        <a href={`mailto:${email}`} className="inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium text-white ring-1 ring-white/25 transition hover:bg-white/10">
           <Mail className="h-4 w-4" aria-hidden />
           Email
         </a>

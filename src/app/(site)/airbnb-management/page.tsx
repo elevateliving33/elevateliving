@@ -32,7 +32,7 @@ export default function AirbnbManagementPage() {
             Managing an Airbnb <span className="text-brand-300">isn&apos;t a holiday.</span>
           </>
         }
-        lead="Guest messages, turnovers and enquiries take time, especially if you're not based in or near London. We offer new and experienced London landlords seamless, hands-free management that minimises stress and maximises returns."
+        lead="Guest messages, turnovers and enquiries take time, especially if you're not based in or near London. We offer new and experienced London landlords seamless, hands-free management that minimises stress and maximises returns. No fixed contract: leave any time with 30 days' notice."
         image={crescent.image}
         imageAlt={`Bedroom at ${crescent.name}, ${crescent.area}`}
         badge={

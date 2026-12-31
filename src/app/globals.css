@@ -1,7 +1,13 @@
 @import "tailwindcss";
 
-/* Denser sizing for the shared form controls inside the hero estimate form (.form-compact). */
-@custom-variant compact (&:where(.form-compact *));
+/* Denser sizing for the hero estimate form (.form-compact), only on short desktop windows, so each step still fits. */
+@custom-variant compact {
+  @media (min-width: 64rem) and (max-height: 55rem) {
+    &:where(.form-compact *) {
+      @slot;
+    }
+  }
+}
 
 /*
  * Elevate Living Estates — brand tokens.

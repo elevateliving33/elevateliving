@@ -33,6 +33,19 @@ function getConfiguredCredentials(): { username: string; password: string } | nu
   return null;
 }
 
+/**
+ * Sessions are signed with the secret *and* the current login, so changing the
+ * username or password signs everyone out. Null when no login is configured.
+ */
+function getSigningKey(): Buffer | null {
+  const creds = getConfiguredCredentials();
+  if (!creds) return null;
+  return crypto
+    .createHmac("sha256", getSessionSecret())
+    .update(JSON.stringify([creds.username, creds.password]))
+    .digest();
+}
+
 function safeEqual(a: string, b: string): boolean {
   const hashA = crypto.createHash("sha256").update(a).digest();
   const hashB = crypto.createHash("sha256").update(b).digest();
@@ -49,6 +62,9 @@ export function verifyCredentials(username: string, password: string): boolean {
 }
 
 export function createSessionToken(username: string): string {
+  const key = getSigningKey();
+  if (!key) throw new Error("ADMIN_USERNAME and ADMIN_PASSWORD must be set.");
+
   const payload = Buffer.from(
     JSON.stringify({
       u: username,
@@ -57,7 +73,7 @@ export function createSessionToken(username: string): string {
   ).toString("base64url");
 
   const sig = crypto
-    .createHmac("sha256", getSessionSecret())
+    .createHmac("sha256", key)
     .update(payload)
     .digest("base64url");
 
@@ -69,9 +85,12 @@ export function verifySessionToken(token: string | undefined): AdminSession | nu
   const parts = token.split(".");
   if (parts.length !== 2) return null;
 
+  const key = getSigningKey();
+  if (!key) return null;
+
   const [payload, sig] = parts;
   const expectedSig = crypto
-    .createHmac("sha256", getSessionSecret())
+    .createHmac("sha256", key)
     .update(payload)
     .digest("base64url");
 

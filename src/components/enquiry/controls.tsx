@@ -54,15 +54,16 @@ interface ChoiceGroupProps {
   hint?: ReactNode;
   /**
    * "chip" = compact pills, "card" = tiles with media and a description,
-   * "row" = full-width list rows, "tile" = small picture tiles (name only).
+   * "icon" = icon cards that become list rows on phones, "row" = full-width
+   * list rows, "tile" = small picture tiles (name only).
    */
-  variant?: "chip" | "card" | "row" | "tile";
+  variant?: "chip" | "card" | "icon" | "row" | "tile";
   columns?: string;
   showKeys?: boolean;
   renderMedia?: (option: ChoiceOption, index: number, selected: boolean) => ReactNode;
   legendClassName?: string;
   dense?: boolean;
-  /** Show the radio dot on cards and rows (default true). */
+  /** Show the tick on the chosen card, tile or row (default true). */
   indicator?: boolean;
   /** One line under the group describing the hovered (or chosen) option. Space is reserved, so nothing moves. */
   hintLine?: boolean;
@@ -101,13 +102,14 @@ export function ChoiceGroup({
   const pointerRef = useRef(false);
   const [hovered, setHovered] = useState<string | null>(null);
   const described = options.find((o) => o.value === (hovered ?? value));
-  const showIndicator = indicator && (variant === "card" || variant === "row");
+  const showIndicator = indicator && variant !== "chip";
 
   return (
-    <fieldset aria-describedby={error && !errorInLegend ? errorId : undefined} data-field={name}>
+    // min-w-0: a fieldset is otherwise as wide as its longest unwrapped line, which pushes options out of the panel.
+    <fieldset aria-describedby={error && !errorInLegend ? errorId : undefined} data-field={name} className="min-w-0">
       <legend
         className={cx(
-          "mb-2.5 text-[15px] font-medium text-navy-900 compact:mb-1.5 compact:text-sm",
+          "mb-2.5 text-[15px] font-semibold text-navy-900 compact:mb-1.5 compact:text-sm",
           errorInLegend && "flex w-full items-baseline justify-between gap-3",
           legendClassName
         )}
@@ -128,7 +130,7 @@ export function ChoiceGroup({
           "grid",
           variant === "tile" ? "gap-2 compact:gap-1.5" : "gap-2.5 compact:gap-2",
           columns ??
-            (variant === "card" ? "grid-cols-1 sm:grid-cols-2" : variant === "row" ? "grid-cols-1" : "grid-cols-2 sm:grid-cols-3")
+            (variant === "card" || variant === "icon" ? "grid-cols-1 sm:grid-cols-2" : variant === "row" ? "grid-cols-1" : "grid-cols-2 sm:grid-cols-3")
         )}
         onPointerLeave={() => {
           setHovered(null);
@@ -150,17 +152,21 @@ export function ChoiceGroup({
               }}
               title={variant === "tile" && option.hint ? option.hint : undefined}
               className={cx(
-                "group relative flex cursor-pointer select-none rounded-2xl border bg-white transition-[border-color,background-color,box-shadow,transform] duration-200",
+                "group relative flex cursor-pointer select-none rounded-2xl border transition-[border-color,background-color,box-shadow,transform] duration-200",
                 "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-400 has-[:focus-visible]:ring-offset-2",
                 selected
-                  ? "border-brand-500 bg-brand-50/70 shadow-[0_0_0_1px_var(--color-brand-500)]"
-                  : "border-navy-100 hover:border-brand-200 hover:bg-brand-50/30",
-                !selected && (variant === "card" || variant === "tile") && "hover:-translate-y-0.5 hover:shadow-md hover:shadow-navy-900/5",
-                error && !value && "border-brand-300",
+                  ? variant === "chip"
+                    ? "border-brand-500 bg-brand-500 shadow-[0_8px_18px_-10px_var(--color-brand-500)]"
+                    : "border-brand-500 bg-brand-50 shadow-[0_0_0_1px_var(--color-brand-500)]"
+                  : "border-navy-200 bg-white hover:border-brand-400 hover:bg-brand-50",
+                !selected && (variant === "card" || variant === "tile" || variant === "icon") && "hover:-translate-y-0.5 hover:shadow-md hover:shadow-navy-900/5",
+                error && !value && "border-brand-400",
                 variant === "card" && "flex-col gap-2.5 p-2.5 text-left compact:gap-1.5 compact:p-2",
+                variant === "icon" &&
+                  "items-center gap-3.5 px-3.5 py-3 text-left sm:flex-col sm:items-start sm:gap-4 sm:p-4 compact:gap-2.5 compact:p-3",
                 variant === "tile" && "flex-col items-stretch gap-1.5 p-1.5 pb-2 text-center compact:gap-1 compact:pb-1.5",
                 variant === "row" && cx("items-center text-left", dense ? "gap-3 px-2.5 py-2" : "gap-3.5 px-4 py-3 compact:gap-3 compact:px-3 compact:py-2"),
-                variant === "chip" && cx("items-center justify-center text-center", dense ? "px-2 py-2.5 compact:px-1.5 compact:py-2" : "px-3.5 py-3 compact:px-3 compact:py-2")
+                variant === "chip" && cx("items-center justify-center text-center", dense ? "min-h-11 px-2 py-2 compact:min-h-9 compact:px-1.5 compact:py-1.5" : "px-3.5 py-3 compact:px-3 compact:py-2")
               )}
             >
               <input
@@ -176,7 +182,7 @@ export function ChoiceGroup({
                 }}
                 className="sr-only"
               />
-              {(variant === "card" || variant === "row" || variant === "tile") && renderMedia?.(option, index, selected)}
+              {variant !== "chip" && renderMedia?.(option, index, selected)}
               {variant === "tile" ? (
                 <span className="block px-1 text-[13.5px] font-medium leading-tight text-navy-900 compact:text-[13px]">{option.value}</span>
               ) : (
@@ -188,58 +194,63 @@ export function ChoiceGroup({
                   )}
                 >
                   {variant === "chip" && renderMedia?.(option, index, selected)}
-                  {variant !== "chip" && showKeys && (
-                    <kbd
-                      aria-hidden
-                      className={cx(
-                        "mt-px hidden h-6 w-6 shrink-0 items-center justify-center rounded-md border font-sans text-xs font-medium tabular-nums sm:flex",
-                        selected ? "border-brand-500 bg-brand-500 text-white" : "border-navy-100 bg-navy-50 text-muted"
-                      )}
-                    >
-                      {index + 1}
-                    </kbd>
-                  )}
                   <span className={cx("min-w-0", variant !== "chip" && "flex-1")}>
                     <span
                       className={cx(
-                        "block font-medium leading-snug text-navy-900",
-                        variant === "chip" ? (dense ? "text-sm compact:text-[13px]" : "text-[15px] compact:text-sm") : "text-[15px] compact:text-sm"
+                        "block leading-snug",
+                        variant === "chip" && selected ? "text-white" : "text-navy-900",
+                        variant === "chip"
+                          ? cx("font-medium", dense ? "text-[14.5px] compact:text-[13px]" : "text-[15px] compact:text-sm")
+                          : "text-[15px] font-semibold sm:text-base compact:text-[15px]"
                       )}
                     >
                       {option.value}
                     </span>
                     {variant !== "chip" && optionHints && option.hint && (
-                      <span className="mt-0.5 block text-[13px] leading-snug text-muted compact:text-xs">{option.hint}</span>
+                      <span className="mt-1 block text-[13.5px] leading-snug text-muted sm:text-sm compact:mt-0.5 compact:text-[13px]">{option.hint}</span>
                     )}
                   </span>
-                  {showIndicator && (
-                    <span
-                      aria-hidden
-                      className={cx(
-                        "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition",
-                        selected ? "border-brand-500" : "border-navy-200 group-hover:border-brand-300"
-                      )}
-                    >
-                      <span className={cx("h-2.5 w-2.5 rounded-full transition", selected ? "bg-brand-500" : "bg-transparent")} />
-                    </span>
-                  )}
                 </span>
               )}
+              {showIndicator && <Marker variant={variant} selected={selected} shortcut={showKeys ? index + 1 : undefined} />}
             </label>
           );
         })}
       </div>
       {hintLine && (
         <p aria-hidden className="mt-2 h-5 truncate text-[13px] leading-5 text-muted compact:mt-1.5">
-          {described?.hint ? (
-            <>
-              <span className="font-medium text-navy-900">{described.value}:</span> {described.hint}
-            </>
-          ) : null}
+          {described?.hint}
         </p>
       )}
       {!errorInLegend && <FieldError id={errorId} message={error} />}
     </fieldset>
+  );
+}
+
+/** A tick on the chosen option. Before that: its number key on larger screens, or an empty circle on list rows. */
+function Marker({ variant, selected, shortcut }: { variant: "card" | "icon" | "row" | "tile" | "chip"; selected: boolean; shortcut?: number }) {
+  const place =
+    variant === "row" ? "" : variant === "icon" ? "sm:absolute sm:right-3.5 sm:top-3.5" : "absolute right-2 top-2";
+  if (selected) {
+    return (
+      <span aria-hidden className={cx("flex h-6 w-6 shrink-0 animate-pop items-center justify-center rounded-full bg-brand-500 text-white shadow-sm", place)}>
+        <Check className="h-3.5 w-3.5" strokeWidth={3} />
+      </span>
+    );
+  }
+  const circle = "h-6 w-6 shrink-0 rounded-full border-2 border-navy-200 bg-white transition group-hover:border-brand-400";
+  return (
+    <>
+      {(variant === "row" || variant === "icon") && <span aria-hidden className={cx(circle, place, shortcut !== undefined && "sm:hidden")} />}
+      {shortcut !== undefined && (
+        <kbd
+          aria-hidden
+          className={cx("hidden h-6 w-6 shrink-0 items-center justify-center rounded-md bg-navy-50 font-sans text-xs font-medium tabular-nums text-muted ring-1 ring-navy-100 sm:flex", place)}
+        >
+          {shortcut}
+        </kbd>
+      )}
+    </>
   );
 }
 
@@ -282,7 +293,7 @@ export function TextField({
   return (
     <div className={wrapperClassName} data-field={name}>
       <div className="mb-1.5 flex items-baseline justify-between gap-3 compact:mb-1">
-        <label htmlFor={id} className="flex flex-1 items-baseline justify-between gap-3 text-sm font-medium text-navy-900 compact:text-[13px]">
+        <label htmlFor={id} className="flex flex-1 items-baseline justify-between gap-3 text-sm font-semibold text-navy-900 compact:text-[13px]">
           <span>{label}</span>
           {optional && <span className="text-xs font-normal text-muted">Optional</span>}
         </label>
@@ -290,7 +301,7 @@ export function TextField({
       </div>
       <div className="relative">
         {icon && (
-          <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-navy-200">
+          <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-navy-600">
             {icon}
           </span>
         )}
@@ -302,10 +313,10 @@ export function TextField({
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy || undefined}
           className={cx(
-            "block h-11 w-full rounded-xl border bg-white text-base text-navy-900 placeholder:text-[#8a9aa8] transition compact:h-10 compact:text-[15px]",
+            "block h-12 w-full rounded-xl border bg-white text-base text-navy-900 placeholder:text-[#6b7d8c] transition compact:h-10 compact:text-[15px]",
             "focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10",
             icon ? "pl-10 pr-3.5" : "px-3.5",
-            error ? "border-brand-400" : "border-navy-100 hover:border-navy-200",
+            error ? "border-brand-500 bg-brand-50/50" : "border-navy-200 hover:border-navy-600/50",
             className
           )}
           {...rest}
@@ -336,7 +347,7 @@ export function ConsentCheckbox({
     <label
       className={cx(
         "flex cursor-pointer items-start gap-3 rounded-2xl border px-4 py-3 transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-400 compact:gap-2.5 compact:rounded-xl compact:px-3 compact:py-2",
-        checked ? "border-brand-500 bg-brand-50/60" : "border-navy-100 bg-white hover:border-navy-200",
+        checked ? "border-brand-500 bg-brand-50" : "border-navy-200 bg-white hover:border-navy-600/50",
         tone === "muted" && !checked && "bg-linen/60"
       )}
     >

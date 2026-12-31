@@ -33,6 +33,7 @@ import { SeoPanel } from "@/components/admin/SeoPanel";
 import { ENTRY_ROUTE_LABELS, type EntryRoute } from "@/lib/form-config";
 import { FIELD_LABELS, formatAddress, type AnswerField } from "@/lib/enquiry-schema";
 import { channelLabel } from "@/lib/attribution";
+import { csvCell } from "@/lib/csv";
 import { buildZapierPayload, ZAPIER_FIELD_GUIDE } from "@/lib/zapier-payload";
 import type { Enquiry, EnquiryStatus } from "@/lib/types";
 
@@ -152,7 +153,6 @@ export function AdminDashboard({
       "ID", "Submitted", "Status", "Entry route", "Taken by", ...CSV_FIELDS.map((f) => FIELD_LABELS[f]), "Team notes",
       "Marketing channel", "UTM source", "UTM medium", "UTM campaign", "UTM content", "Landing page",
     ];
-    const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const rows = filtered.map((e) =>
       [
         e.id, e.createdAt, e.status, e.entryRoute, e.takenBy,
@@ -162,10 +162,10 @@ export function AdminDashboard({
         e.attribution?.utmSource ?? "", e.attribution?.utmMedium ?? "", e.attribution?.utmCampaign ?? "",
         e.attribution?.utmContent ?? "", e.attribution?.landingPage ?? "",
       ]
-        .map(esc)
+        .map(csvCell)
         .join(",")
     );
-    const blob = new Blob([[header.map(esc).join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+    const blob = new Blob([[header.map(csvCell).join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;

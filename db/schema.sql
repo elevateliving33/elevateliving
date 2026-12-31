@@ -58,3 +58,11 @@ CREATE TABLE IF NOT EXISTS page_seo (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_by TEXT NOT NULL DEFAULT ''
 );
+
+-- Attempt counters for sign-in and the enquiry form (src/lib/rate-limit.ts).
+-- Keys are hashed; no IP addresses are stored.
+CREATE TABLE IF NOT EXISTS rate_limits (
+  key TEXT PRIMARY KEY,
+  count INTEGER NOT NULL,
+  reset_at TIMESTAMPTZ NOT NULL
+);

@@ -4,6 +4,8 @@ import { getAdminSession } from "@/lib/auth";
 import { sanitiseAnswers, validateAnswers } from "@/lib/enquiry-schema";
 import type { EntryRoute } from "@/lib/form-config";
 import { sendMetaLead } from "@/lib/meta";
+import { consumeRateLimit, ENQUIRY_LIMIT, getClientIp } from "@/lib/rate-limit";
+import { CONTACT } from "@/lib/site-content";
 import { createEnquiry, getEnquiries, updateEnquiry } from "@/lib/store";
 import { getWebhookConfig, triggerZapierWebhook } from "@/lib/webhook";
 
@@ -77,6 +79,19 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    // Only complete enquiries count, so correcting mistakes never uses up the limit.
+    if (route === "website") {
+      const limit = await consumeRateLimit(ENQUIRY_LIMIT, getClientIp(request.headers));
+      if (!limit.allowed) {
+        return NextResponse.json(
+          {
+            error: `We've had several enquiries from your connection. Please try again later or call us on ${CONTACT.phone}.`,
+          },
+          { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
+        );
+      }
+    }
+
     const attribution = route === "website" ? sanitiseAttribution(body.attribution) : null;
     const created = await createEnquiry({ answers, entryRoute: route, takenBy, attribution });
 

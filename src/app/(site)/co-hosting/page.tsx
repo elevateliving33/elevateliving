@@ -34,7 +34,7 @@ export default function CoHostingPage() {
             Your Airbnb, <span className="text-brand-300">co-hosted.</span>
           </>
         }
-        lead="A trusted partner for the day-to-day of hosting. We look after guest communication, check-ins and listing optimisation, so you get the rewards of short-let hosting without the time commitment."
+        lead="A trusted partner for the day-to-day of hosting. We look after guest communication, check-ins and listing optimisation, so you get the rewards of short-let hosting without the time commitment. No fixed contract."
         image={arka.gallery[0].src}
         imageAlt={arka.gallery[0].alt}
         badge={
@@ -94,7 +94,7 @@ export default function CoHostingPage() {
           eyebrow="Pricing"
           id="pricing-title"
           title="Co-hosting packages, from 10%."
-          lead="Need everything handled? Switch to full management to compare."
+          lead="No fixed contract: leave any time with 30 days' notice. Need everything handled? Switch to full management to compare."
         />
         <div data-reveal style={d(2)} className={GAP}>
           <PricingPlans initial="cohosting" />

@@ -10,12 +10,22 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** Only allow same-site relative paths, never `//evil.com` or absolute URLs. */
+/**
+ * Only allow same-site paths. Parsed the way a browser would, because it ignores
+ * tabs and newlines and reads `/<tab>/evil.com` as `//evil.com`.
+ */
 function safeNext(value: string | string[] | undefined): string {
   const next = Array.isArray(value) ? value[0] : value;
-  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\")
-    ? next
-    : "/admin";
+  if (!next?.startsWith("/")) return "/admin";
+  try {
+    const base = "http://same-site.invalid";
+    const url = new URL(next, base);
+    // The second check catches paths such as `/.//evil.com`, which normalise to `//evil.com`.
+    if (url.origin !== base || url.pathname.startsWith("//")) return "/admin";
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return "/admin";
+  }
 }
 
 export default async function AdminLoginPage({ searchParams }: PageProps<"/admin/login">) {

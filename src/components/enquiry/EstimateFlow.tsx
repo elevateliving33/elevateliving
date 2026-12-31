@@ -85,7 +85,7 @@ const STEP_FIELDS: Record<FlowStepId, AnswerField[]> = {
 const STEP_COPY: Record<FlowStepId, { title: string; subtitle?: string }> = {
   goal: {
     title: "What's your main goal?",
-    subtitle: "We're excited to learn more about your property. It takes around 2 minutes.",
+    subtitle: "Pick the closest match. The whole form takes about 2 minutes.",
   },
   condition: {
     title: "What condition is your property in?",
@@ -122,6 +122,13 @@ const PARKING_KIND: Record<string, ThumbSpec & { kind: "parking" }> = {
 const TYPE_KIND: Record<string, ModelState["type"]> = { House: "house", Apartment: "apartment", Other: "other" };
 const FINISH_INDEX: Record<string, number> = { Basic: 0, Average: 1, Good: 2, Luxury: 3 };
 
+/** The first step that still needs an answer, or the last step once everything before it is done. */
+function firstOpenStep(answers: EnquiryAnswers): number {
+  const last = FLOW_STEPS.length - 1;
+  const open = FLOW_STEPS.findIndex((s) => Object.keys(validateAnswers(answers, "website", STEP_FIELDS[s.id])).length > 0);
+  return open === -1 ? last : Math.min(open, last);
+}
+
 type Status = "idle" | "submitting" | "done";
 
 interface SavedDraft {
@@ -137,8 +144,8 @@ interface SavedDraft {
  * fixed-position layers inside it.
  */
 const FRAME_VARS = {
-  "--FH": "min(40rem, calc(100svh - 8rem))",
-  "--form-w": "34rem",
+  "--FH": "min(48rem, calc(100svh - 7.5rem))",
+  "--form-w": "36rem",
   "--model-w": "min(calc(var(--FH) * 0.8), calc(100vw - 5rem - var(--form-w)))",
   "--W": "calc(var(--form-w) + var(--model-w))",
   "--fx": "calc((100vw - var(--W)) / 2)",
@@ -215,6 +222,8 @@ export function EstimateFlow({ intro, introFooter, startLabel = "Get my free est
   const [honeypot, setHoneypot] = useState("");
   const [submittedName, setSubmittedName] = useState("");
   const [showCounty, setShowCounty] = useState(false);
+  /** Opened a step from the review at the end: "Save" goes straight back there. */
+  const [editing, setEditing] = useState(false);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const modelRef = useRef<HTMLDivElement>(null);
@@ -319,7 +328,8 @@ export function EstimateFlow({ intro, introFooter, startLabel = "Get my free est
     setSubmitError(null);
   }, []);
 
-  const goTo = useCallback((index: number, dir: "forward" | "back") => {
+  const goTo = useCallback((index: number, dir: "forward" | "back", edit = false) => {
+    setEditing(edit);
     setDirection(dir);
     setStepIndex(index);
     setErrors({});
@@ -526,9 +536,9 @@ export function EstimateFlow({ intro, introFooter, startLabel = "Get my free est
     if (stepIndex === FLOW_STEPS.length - 1) {
       void submit();
     } else {
-      goTo(stepIndex + 1, "forward");
+      goTo(editing ? firstOpenStep(current) : stepIndex + 1, "forward");
     }
-  }, [goTo, stepIndex, submit]);
+  }, [editing, goTo, stepIndex, submit]);
 
   const back = () => {
     if (stepIndex > 0) goTo(stepIndex - 1, "back");
@@ -589,12 +599,13 @@ export function EstimateFlow({ intro, introFooter, startLabel = "Get my free est
     [shown.goal, shown.condition, shown.propertyType, shown.bedrooms, shown.parking, shown.otherProperties, shown.currentUse, shown.furnished, shown.furnishingPlan, modelStep]
   );
   const caption = describeModel(shown);
+  const reachable = useMemo(() => Math.max(stepIndex, firstOpenStep(answers)), [answers, stepIndex]);
   const finish = FINISH_INDEX[answers.condition] ?? 2;
   const emptyFurnishing = answers.furnished === "Unfurnished" ? "none" : "partial";
 
   const copy = STEP_COPY[step.id];
 
-  const thumb = "h-[clamp(44px,6.2vh,66px)] w-full";
+  const thumb = "h-[clamp(44px,7vh,72px)] w-full";
 
   const ease = "ease-[cubic-bezier(0.22,1,0.36,1)]";
 
@@ -715,13 +726,15 @@ export function EstimateFlow({ intro, introFooter, startLabel = "Get my free est
                 </div>
 
                 {/* Progress */}
-                <div className="relative z-20 shrink-0 px-5 pt-3.5 sm:px-7">
+                <div className="relative z-20 shrink-0 px-4 pt-4 sm:px-8 sm:pt-5 compact:pt-3.5">
                   <div className="mx-auto max-w-[36rem]">
-                    <div className="flex h-6 items-center justify-between gap-3 text-[13px]">
+                    <div className="flex h-6 items-center justify-between gap-3 text-sm">
                       <p className="min-w-0 truncate tabular-nums text-muted">
                         <span className="font-semibold text-navy-900">Step {stepIndex + 1}</span> of {FLOW_STEPS.length}
-                        <span className="mx-1.5 text-navy-200">/</span>
-                        {step.label}
+                        <span className="max-sm:hidden">
+                          <span className="mx-1.5 text-navy-200">/</span>
+                          {step.label}
+                        </span>
                       </p>
                       <div className="-mr-2 flex shrink-0 items-center">
                         {resumed && stepIndex > 0 && (
@@ -738,20 +751,7 @@ export function EstimateFlow({ intro, introFooter, startLabel = "Get my free est
                         <WhyWeAsk key={step.id} text={WHY_WE_ASK[step.id]} />
                       </div>
                     </div>
-                    <div
-                      className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-navy-50"
-                      role="progressbar"
-                      aria-label="Progress"
-                      aria-valuemin={1}
-                      aria-valuemax={FLOW_STEPS.length}
-                      aria-valuenow={stepIndex + 1}
-                      aria-valuetext={`Step ${stepIndex + 1} of ${FLOW_STEPS.length}: ${step.label}`}
-                    >
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-brand-500 to-brand-400 transition-[width] duration-500 ease-out"
-                        style={{ width: `${((stepIndex + 1) / FLOW_STEPS.length) * 100}%` }}
-                      />
-                    </div>
+                    <ProgressSteps current={stepIndex} reachable={reachable} onPick={(i) => goTo(i, i < stepIndex ? "back" : "forward")} />
                   </div>
                 </div>
 
@@ -759,30 +759,28 @@ export function EstimateFlow({ intro, introFooter, startLabel = "Get my free est
                 <div className="relative flex flex-1 flex-col lg:min-h-0">
                   <div
                     ref={bodyRef}
-                    className="flex-1 px-5 sm:px-7 lg:min-h-0 lg:overflow-y-auto lg:overflow-x-hidden lg:overscroll-contain"
+                    className="flex-1 px-4 sm:px-8 lg:min-h-0 lg:overflow-y-auto lg:overflow-x-hidden lg:overscroll-contain"
                   >
-                    <div ref={contentRef} className="mx-auto max-w-[36rem] pb-5 pt-4 lg:pb-3 lg:pt-[clamp(0.75rem,1.9vh,1.25rem)]">
+                    <div ref={contentRef} className="mx-auto max-w-[36rem] pb-6 pt-5 lg:pb-3 compact:pb-1.5 lg:pt-[clamp(0.625rem,2vh,1.375rem)]">
                       <div key={step.id} className={direction === "forward" ? "animate-step-in" : "animate-step-back"}>
                         <h3
                           ref={headingRef}
                           tabIndex={-1}
-                          className="text-[clamp(1.25rem,1.05rem+0.55vw,1.5rem)] leading-tight tracking-[-0.015em] text-navy-900 outline-none"
+                          className="text-[clamp(1.5rem,1.2rem+0.8vw,1.875rem)] leading-tight tracking-[-0.02em] text-navy-950 outline-none compact:text-[1.5rem]"
                         >
                           {copy.title}
                         </h3>
                         {copy.subtitle && (
-                          <p className="mt-1 text-sm leading-snug text-muted lg:[@media(max-height:740px)]:hidden">{copy.subtitle}</p>
+                          <p className="mt-1.5 text-[15px] leading-snug text-muted compact:mt-1 compact:text-sm lg:[@media(max-height:740px)]:hidden">{copy.subtitle}</p>
                         )}
 
-                        <div className="mt-[clamp(0.625rem,1.6vh,1rem)] space-y-[clamp(0.625rem,1.6vh,1rem)]">
+                        <div className="mt-5 space-y-5 lg:mt-[clamp(0.625rem,2.2vh,1.375rem)] lg:space-y-[clamp(0.625rem,2.2vh,1.375rem)]">
                           {step.id === "goal" && (
                             <ChoiceGroup
                               name="goal"
                               legend={<span className="sr-only">Your main goal</span>}
                               legendClassName="mb-0"
-                              variant="card"
-                              columns="grid-cols-2"
-                              indicator={false}
+                              variant="icon"
                               showKeys
                               options={GOAL_OPTIONS}
                               value={answers.goal}
@@ -809,7 +807,7 @@ export function EstimateFlow({ intro, introFooter, startLabel = "Get my free est
                               renderMedia={(_, i) => (
                                 <ModelThumb
                                   spec={{ kind: "room", finish: i, furnishing: "full", plan: "" }}
-                                  size="h-[clamp(64px,10.5vh,112px)] w-full"
+                                  size="h-[clamp(64px,13vh,132px)] w-full"
                                 />
                               )}
                             />
@@ -989,19 +987,17 @@ export function EstimateFlow({ intro, introFooter, startLabel = "Get my free est
                                 )}
                               />
                               {needsFurnishingPlan(answers.furnished) && (
-                                <div className="animate-fade-up rounded-2xl bg-gradient-to-br from-brand-50 to-linen p-3 ring-1 ring-brand-100">
+                                <div className="animate-fade-up rounded-2xl bg-gradient-to-br from-brand-50 to-linen p-3.5 ring-1 ring-brand-100 compact:p-2.5">
                                   <ChoiceGroup
                                     name="furnishingPlan"
                                     errorInLegend
                                     legend="Who will furnish it for guests?"
-                                    hint="Hover or tap an option to see it on your model."
-                                    legendClassName="mb-1"
                                     options={FURNISHING_PLAN_OPTIONS}
                                     variant="card"
                                     indicator={false}
                                     optionHints={false}
                                     hintLine
-                                    columns="grid-cols-1 min-[420px]:grid-cols-3"
+                                    columns="grid-cols-1 sm:grid-cols-[1fr_1.4fr_1fr]"
                                     value={answers.furnishingPlan}
                                     onChange={(v) => update("furnishingPlan", v)}
                                     onPreview={previewOf("furnishingPlan")}
@@ -1009,7 +1005,7 @@ export function EstimateFlow({ intro, introFooter, startLabel = "Get my free est
                                     renderMedia={(o) => (
                                       // Desktop shows each plan on the big model as you hover, so the cards stay text-only there.
                                       <ModelThumb
-                                        size={`${thumb} lg:hidden`}
+                                        size={`${thumb} max-sm:hidden lg:hidden`}
                                         spec={{
                                           kind: "room",
                                           finish,
@@ -1092,9 +1088,9 @@ export function EstimateFlow({ intro, introFooter, startLabel = "Get my free est
                                 onChange={(v) => update("partnerReferralConsent", v)}
                               >
                                 If my property isn&apos;t the right fit for Elevate Living Estates, I&apos;m happy for you to pass
-                                my enquiry on to another local management partner.
+                                my enquiry to another local management partner.
                               </ConsentCheckbox>
-                              <ReviewAnswers answers={answers} onEdit={(i) => goTo(i, "back")} />
+                              <ReviewAnswers answers={answers} onEdit={(i) => goTo(i, "back", true)} />
                             </>
                           )}
                         </div>
@@ -1112,8 +1108,14 @@ export function EstimateFlow({ intro, introFooter, startLabel = "Get my free est
                 </div>
 
                 {/* Navigation: pinned to the bottom of the panel (and of the screen on mobile). */}
-                <div className="sticky bottom-0 z-10 shrink-0 border-t border-navy-100/70 bg-white/95 px-5 backdrop-blur sm:px-7 lg:static lg:bg-white">
-                  <div className="mx-auto max-w-[36rem] py-2.5">
+                <div className="sticky bottom-0 z-10 shrink-0 border-t border-navy-100 bg-white/95 px-4 backdrop-blur sm:px-8 lg:static lg:bg-white">
+                  <div className="mx-auto max-w-[36rem] py-3 lg:py-4 compact:py-2.5">
+                    {isLast && (
+                      <p className="mb-2.5 flex items-center justify-center gap-1.5 text-[13px] text-muted compact:mb-2">
+                        <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                        Free, no obligation, no spam and no fixed contract.
+                      </p>
+                    )}
                     {submitError && (
                       <p role="alert" className="mb-2.5 rounded-xl bg-brand-50 px-3.5 py-2 text-[13px] text-brand-700">
                         {submitError}
@@ -1124,19 +1126,14 @@ export function EstimateFlow({ intro, introFooter, startLabel = "Get my free est
                         <button
                           type="button"
                           onClick={back}
-                          className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[15px] font-medium text-navy-900 ring-1 ring-navy-100 transition hover:bg-navy-50"
+                          className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full text-base font-medium text-navy-900 ring-1 ring-navy-200 transition hover:bg-navy-50 max-sm:w-12 sm:px-5 compact:h-10 compact:text-[15px]"
                         >
                           <ArrowLeft className="h-4 w-4" aria-hidden />
-                          Back
+                          <span className="max-sm:sr-only">Back</span>
                         </button>
                       ) : null}
-                      <p className="hidden min-w-0 flex-1 text-xs leading-snug text-muted sm:block">
-                        {isLast ? (
-                          <span className="inline-flex items-start gap-1.5">
-                            <Lock className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
-                            Only used to prepare your estimate. No spam, no obligation.
-                          </span>
-                        ) : AUTO_ADVANCE[step.id] ? (
+                      <p className="hidden min-w-0 flex-1 text-[13px] leading-snug text-muted lg:block">
+                        {AUTO_ADVANCE[step.id] ? (
                           <span className="inline-flex items-center gap-1.5">
                             Press <kbd className="rounded border border-navy-100 bg-navy-50 px-1.5 font-sans">1</kbd>–
                             <kbd className="rounded border border-navy-100 bg-navy-50 px-1.5 font-sans">4</kbd> to choose
@@ -1146,7 +1143,7 @@ export function EstimateFlow({ intro, introFooter, startLabel = "Get my free est
                       <button
                         type="submit"
                         disabled={status === "submitting"}
-                        className="group ml-auto inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-brand-500 px-6 text-[15px] font-semibold text-white shadow-lg shadow-brand-500/25 transition hover:bg-brand-600 disabled:opacity-70"
+                        className="group ml-auto inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand-500 px-8 text-base font-semibold text-white shadow-lg shadow-brand-500/25 transition hover:bg-brand-600 disabled:opacity-70 max-sm:flex-1 compact:h-10 compact:px-6 compact:text-[15px]"
                       >
                         {status === "submitting" ? (
                           <>
@@ -1155,7 +1152,7 @@ export function EstimateFlow({ intro, introFooter, startLabel = "Get my free est
                           </>
                         ) : (
                           <>
-                            {isLast ? "Submit enquiry" : "Next"}
+                            {isLast ? "Get my free estimate" : editing ? "Save and review" : "Continue"}
                             <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" aria-hidden />
                           </>
                         )}
@@ -1177,7 +1174,7 @@ export function EstimateFlow({ intro, introFooter, startLabel = "Get my free est
           ref={modelRef}
           className={`relative order-first overflow-hidden rounded-t-[22px] sm:rounded-t-[26px] ${
             formOpen
-              ? "h-[clamp(250px,36svh,340px)] lg:fixed lg:left-[calc(var(--fx)_+_var(--form-w))] lg:top-[var(--fy)] lg:h-[var(--FH)] lg:w-[var(--model-w)] lg:rounded-none lg:rounded-r-[26px]"
+              ? "h-[clamp(150px,22svh,210px)] lg:fixed lg:left-[calc(var(--fx)_+_var(--form-w))] lg:top-[var(--fy)] lg:h-[var(--FH)] lg:w-[var(--model-w)] lg:rounded-none lg:rounded-r-[26px]"
               : "h-[clamp(210px,28svh,290px)] lg:absolute lg:inset-y-0 lg:left-[44%] lg:h-auto lg:w-[56%]"
           }`}
         >
@@ -1203,12 +1200,39 @@ export function EstimateFlow({ intro, introFooter, startLabel = "Get my free est
 function IconTile({ icon: Icon, selected }: { icon: typeof KeyRound; selected: boolean }) {
   return (
     <span
-      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${
+      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition compact:h-9 compact:w-9 ${
         selected ? "bg-brand-500 text-white" : "bg-brand-50 text-brand-600 group-hover:bg-brand-100"
       }`}
     >
-      <Icon className="h-[18px] w-[18px]" aria-hidden />
+      <Icon className="h-5 w-5" aria-hidden />
     </span>
+  );
+}
+
+/** One segment per step. Every step that has been reached can be opened again. */
+function ProgressSteps({ current, reachable, onPick }: { current: number; reachable: number; onPick: (index: number) => void }) {
+  return (
+    <ol aria-label="Steps" className="mt-1 flex gap-1.5">
+      {FLOW_STEPS.map((s, i) => (
+        <li key={s.id} className="flex-1">
+          <button
+            type="button"
+            disabled={i > reachable || i === current}
+            aria-current={i === current ? "step" : undefined}
+            aria-label={`Step ${i + 1}: ${s.label}`}
+            title={s.label}
+            onClick={() => onPick(i)}
+            className="group/step flex h-6 w-full items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+          >
+            <span
+              className={`block h-1.5 w-full rounded-full transition-[background-color,height] duration-300 group-enabled/step:group-hover/step:h-2.5 ${
+                i <= current ? "bg-brand-500" : i <= reachable ? "bg-brand-200" : "bg-navy-100"
+              }`}
+            />
+          </button>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -1276,7 +1300,7 @@ function reviewValue(answers: EnquiryAnswers, field: AnswerField): string {
   return value;
 }
 
-/** Every answer as a compact chip, grouped by step; selecting one jumps back to that step. */
+/** Every answer, grouped by step; selecting one opens that step and returns here afterwards. */
 function ReviewAnswers({ answers, onEdit }: { answers: EnquiryAnswers; onEdit: (stepIndex: number) => void }) {
   const groups = REVIEW_GROUPS.map((g) => ({
     ...g,
@@ -1288,26 +1312,28 @@ function ReviewAnswers({ answers, onEdit }: { answers: EnquiryAnswers; onEdit: (
   })).filter((g) => g.value);
 
   return (
-    <section aria-labelledby="review-title" className="rounded-xl bg-[#f5f8fa] p-2 ring-1 ring-navy-900/5">
-      <div className="mb-1.5 flex items-baseline justify-between gap-3 px-1">
-        <h4 id="review-title" className="font-sans text-xs font-semibold text-navy-900">
-          Review your answers
+    <section aria-labelledby="review-title">
+      <div className="mb-2 flex items-baseline justify-between gap-3 compact:mb-1">
+        <h4 id="review-title" className="font-sans text-sm font-semibold text-navy-900 compact:text-[13px]">
+          Check your answers
         </h4>
-        <p className="text-xs text-muted">Select one to change it</p>
+        <p className="text-[13px] text-muted">Select one to change it</p>
       </div>
-      <ul className="flex flex-wrap gap-1">
+      <ul className="grid gap-px overflow-hidden rounded-2xl bg-navy-100 ring-1 ring-navy-100 sm:grid-cols-2">
         {groups.map((g) => (
-          <li key={g.step} className="min-w-0 max-w-full">
+          <li key={g.step} className="min-w-0 bg-white">
             <button
               type="button"
               onClick={() => onEdit(g.index)}
               title={g.value}
               aria-label={`Change ${g.label.toLowerCase()}: ${g.value}`}
-              className="group inline-flex max-w-full items-center gap-1.5 rounded-lg bg-white px-2 py-[3px] text-left text-[12.5px] leading-[18px] ring-1 ring-navy-900/[0.07] transition hover:ring-brand-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+              className="group flex w-full items-center gap-3 px-3.5 py-2 text-left transition hover:bg-brand-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-400 compact:py-1"
             >
-              <span className="shrink-0 text-muted">{g.label}</span>
-              <span className="min-w-0 truncate font-medium text-navy-900">{g.value}</span>
-              <Pencil className="h-3 w-3 shrink-0 text-navy-200 transition group-hover:text-brand-600" aria-hidden />
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs text-muted">{g.label}</span>
+                <span className="block truncate text-sm font-medium text-navy-900 compact:text-[13px]">{g.value}</span>
+              </span>
+              <Pencil className="h-3.5 w-3.5 shrink-0 text-navy-600 transition group-hover:text-brand-600" aria-hidden />
             </button>
           </li>
         ))}

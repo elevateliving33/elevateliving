@@ -1,0 +1,8 @@
+# The build command, publish folder and Next.js plugin are set in the Netlify UI.
+
+[build.environment]
+  # ADMIN_USERNAME is an ordinary word that also appears in route names such as
+  # /admin, so Netlify's secret scan matches it all over the build and fails the
+  # deploy. Only the username is exempt: passwords, keys and database URLs are
+  # still scanned.
+  SECRETS_SCAN_OMIT_KEYS = "ADMIN_USERNAME"

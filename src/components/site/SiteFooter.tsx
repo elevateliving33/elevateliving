@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CookieSettingsLink } from "@/components/analytics/CookieSettingsLink";
 import { CONTACT, FOOTER_NAV } from "@/lib/site-content";
+import { SiteEmailLink } from "./SiteEmailLink";
 import { WRAP } from "./ui";
 
 const SOCIALS = [
@@ -28,9 +29,7 @@ export function SiteFooter() {
               </a>
             </li>
             <li>
-              <a href={CONTACT.emailHref} className="break-all hover:text-white">
-                {CONTACT.email}
-              </a>
+              <SiteEmailLink className="break-all hover:text-white" />
             </li>
             <li>
               <a href={CONTACT.whatsappHref} target="_blank" rel="noopener noreferrer" className="hover:text-white">

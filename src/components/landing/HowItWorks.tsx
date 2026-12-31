@@ -3,25 +3,8 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { CalendarDays, Check, CircleCheck, Headset, LineChart, Phone } from "lucide-react";
+import { LANDLORD_STEPS as STEPS } from "@/content/landlord-steps";
 import { PROPERTIES } from "@/lib/properties";
-
-const STEPS = [
-  {
-    title: "Consultation",
-    body: "A personal call to understand your goals, assess the property and agree a pricing strategy.",
-    points: ["Initial property assessment", "Pricing strategy", "Q&A on your needs"],
-  },
-  {
-    title: "Onboarding",
-    body: "We set everything up: the listing, photography, cleaning and maintenance schedules, and the paperwork.",
-    points: ["Listing creation & optimisation", "Professional photography", "Cleaning & maintenance schedules", "Contracts & documentation"],
-  },
-  {
-    title: "Go live",
-    body: "Your property goes live on the major booking platforms, and we run it day to day.",
-    points: ["Live on Airbnb & more", "24/7 guest management", "Regular performance reports"],
-  },
-];
 
 const STEP_MS = 6500;
 
@@ -137,9 +120,9 @@ export function HowItWorks({ children }: { children?: ReactNode }) {
         <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-brand-500/25 blur-3xl" />
         <div aria-hidden className="pointer-events-none absolute -bottom-28 -left-16 -z-10 h-72 w-72 rounded-full bg-navy-600/40 blur-3xl" />
         <div key={active} className="flex h-full animate-fade-up flex-col">
-          {active === 0 && <ConsultationPreview points={STEPS[0].points} />}
-          {active === 1 && <OnboardingPreview points={STEPS[1].points} />}
-          {active === 2 && <GoLivePreview />}
+          {active === 0 && <RequirementsPreview points={STEPS[0].points} />}
+          {active === 1 && <SetUpPreview points={STEPS[1].points} />}
+          {active === 2 && <EarningPreview />}
         </div>
       </div>
     </div>
@@ -161,11 +144,11 @@ function PreviewHeader({ icon, title, sub, chip }: { icon: React.ReactNode; titl
   );
 }
 
-function ConsultationPreview({ points }: { points: string[] }) {
+function RequirementsPreview({ points }: { points: readonly string[] }) {
   return (
     <>
-      <PreviewHeader icon={<Phone className="h-5 w-5" aria-hidden />} title="Free consultation" sub="With your Elevate property manager" chip="Phone or video" />
-      <p className="mt-6 text-xs font-semibold uppercase tracking-[0.14em] text-white/60">On the agenda</p>
+      <PreviewHeader icon={<Phone className="h-5 w-5" aria-hidden />} title="Getting to know your property" sub="With your Elevate property manager" chip="Phone or video" />
+      <p className="mt-6 text-xs font-semibold uppercase tracking-[0.14em] text-white/60">What we cover</p>
       <ul className="mt-3 space-y-2">
         {points.map((p, i) => (
           <li
@@ -182,7 +165,7 @@ function ConsultationPreview({ points }: { points: string[] }) {
         <CalendarDays className="h-5 w-5 shrink-0 text-brand-600" aria-hidden />
         <div className="min-w-0">
           <p className="text-sm font-semibold">At a time that suits you</p>
-          <p className="text-[13px] text-muted">Usually straight after your estimate</p>
+          <p className="text-[13px] text-muted">A quick call to talk it through</p>
         </div>
         <span className="ml-auto shrink-0 rounded-full bg-brand-500 px-3.5 py-1.5 text-xs font-semibold text-white">Free</span>
       </div>
@@ -190,7 +173,7 @@ function ConsultationPreview({ points }: { points: string[] }) {
   );
 }
 
-function OnboardingPreview({ points }: { points: string[] }) {
+function SetUpPreview({ points }: { points: readonly string[] }) {
   return (
     <>
       <PreviewHeader icon={<Check className="h-5 w-5" strokeWidth={3} aria-hidden />} title="Getting your home guest-ready" sub="We handle the set-up, start to finish" chip="About 7 days" />
@@ -233,7 +216,7 @@ function OnboardingPreview({ points }: { points: string[] }) {
 /** A month at a glance with booked nights highlighted (illustrative). */
 const BOOKED = new Set([2, 3, 4, 5, 8, 9, 10, 11, 12, 15, 16, 17, 18, 19, 22, 23, 24, 25, 26, 29, 30]);
 
-function GoLivePreview() {
+function EarningPreview() {
   return (
     <>
       <div className="flex gap-4">

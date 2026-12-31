@@ -30,6 +30,10 @@ export function getPool(): Pool {
 
 // Keep in sync with db/schema.sql
 const INIT_SQL = `
+-- One server at a time: parallel CREATE TABLEs on a new database can clash.
+-- The lock is released when this batch finishes.
+SELECT pg_advisory_xact_lock(727274001);
+
 CREATE TABLE IF NOT EXISTS landlord_enquiries (
   id TEXT PRIMARY KEY,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -86,6 +90,14 @@ CREATE TABLE IF NOT EXISTS page_seo (
   noindex BOOLEAN NOT NULL DEFAULT FALSE,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_by TEXT NOT NULL DEFAULT ''
+);
+
+-- Attempt counters for sign-in and the enquiry form (src/lib/rate-limit.ts).
+-- Keys are hashed; no IP addresses are stored.
+CREATE TABLE IF NOT EXISTS rate_limits (
+  key TEXT PRIMARY KEY,
+  count INTEGER NOT NULL,
+  reset_at TIMESTAMPTZ NOT NULL
 );
 `;
 

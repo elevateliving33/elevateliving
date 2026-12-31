@@ -53,6 +53,10 @@ export const LANDLORD_FAQS: FaqItem[] = [
     a: "Our Airbnb and serviced accommodation management starts from 12%. Your estimate sets out the exact fee for your property, with no hidden extras.",
   },
   {
+    q: "Am I tied into a contract?",
+    a: "No. There's no fixed contract on management or co-hosting: you can leave any time with 30 days' notice. Guaranteed rent works differently. It's a lease, so we agree the term and break clause with you.",
+  },
+  {
     q: "How quickly can my property go live?",
     a: "Once we've agreed terms, most properties are live within about 7 days. That covers photography, the listing and setting up cleaning and maintenance.",
   },

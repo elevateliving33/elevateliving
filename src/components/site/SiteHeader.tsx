@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { ArrowRight, ChevronDown, Mail, Menu, MessageCircle, Phone, X } from "lucide-react";
 import { CONTACT, ESTIMATE_PATH, LANDLORD_LINKS, MAIN_NAV } from "@/lib/site-content";
+import { SiteEmailLink } from "./SiteEmailLink";
 import { WRAP } from "./ui";
 
 const NAV_LINK =
@@ -243,10 +244,10 @@ export function SiteHeader() {
                 </a>
               </li>
               <li>
-                <a href={CONTACT.emailHref} className="inline-flex h-10 items-center gap-2 rounded-full px-4 text-navy-900 ring-1 ring-navy-900/15">
+                <SiteEmailLink className="inline-flex h-10 items-center gap-2 rounded-full px-4 text-navy-900 ring-1 ring-navy-900/15">
                   <Mail className="h-4 w-4" aria-hidden />
                   Email
-                </a>
+                </SiteEmailLink>
               </li>
             </ul>
           </nav>

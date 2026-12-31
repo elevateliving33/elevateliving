@@ -207,7 +207,7 @@ export function PropertyModel({ state, caption, badge, showcase = false, classNa
           {/* Fades out (never unmounts) so nothing below it moves. */}
           <p
             aria-hidden={!(status === "ready" && showHint)}
-            className={`absolute bottom-full mb-2 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-black/30 px-2.5 py-1 text-xs text-white/85 backdrop-blur transition-opacity duration-500 ${
+            className={`absolute bottom-full mb-2 inline-flex items-center gap-1.5 whitespace-nowrap max-lg:hidden rounded-full bg-black/30 px-2.5 py-1 text-xs text-white/85 backdrop-blur transition-opacity duration-500 ${
               status === "ready" && showHint ? "opacity-100" : "opacity-0"
             }`}
           >

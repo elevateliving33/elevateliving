@@ -194,7 +194,7 @@ export function LandlordFaqSection({ n, items, title = "Landlord FAQs" }: { n: s
           </h2>
           <p className="mt-4 max-w-md text-lead text-muted">Straight answers on fees, timings and how we work.</p>
           <div className="mt-[clamp(1.5rem,4vh,2.5rem)]">
-            <ContactCard />
+            <ContactCard email={CONTACT.landlordEmail} />
           </div>
         </div>
         <div data-reveal style={d(1)}>
@@ -236,7 +236,7 @@ export function LandlordReferral({ n }: { n: string }) {
         ))}
       </ol>
       <div data-reveal style={d(4)} className="mt-8">
-        <a href={`${CONTACT.emailHref}?subject=Landlord%20referral`} className={BTN.primary}>
+        <a href={`mailto:${CONTACT.landlordEmail}?subject=Landlord%20referral`} className={BTN.primary}>
           Start referring
           <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" aria-hidden />
         </a>

@@ -14,8 +14,8 @@ const NEXT_STEPS = [
     body: "We'll call or email with your income estimate and answer any questions.",
   },
   {
-    title: "Consultation & onboarding",
-    body: "If it's a fit, we handle listing, photography and set-up. Most properties go live in about 7 days.",
+    title: "Property set-up",
+    body: "If it's a fit, we handle the photography, listing and set-up. Most homes are live within 7 days, with no fixed contract.",
   },
 ];
 

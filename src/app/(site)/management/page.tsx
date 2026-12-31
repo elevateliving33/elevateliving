@@ -34,7 +34,7 @@ export default function ManagementPage() {
             Airbnb management, <span className="text-brand-300">from 12%.</span>
           </>
         }
-        lead="Hassle-free management of your Airbnb or serviced accommodation, built for maximum returns. We take care of 99% of the work, so you can sit back and enjoy the income."
+        lead="Hassle-free management of your Airbnb or serviced accommodation, built for maximum returns. We take care of 99% of the work, so you can sit back and enjoy the income. No fixed contract."
         image={oak.gallery[2].src}
         imageAlt={oak.gallery[2].alt}
         badge={
@@ -92,7 +92,7 @@ export default function ManagementPage() {
           eyebrow="Pricing"
           id="pricing-title"
           title="Fair, flexible management plans."
-          lead="Exceptional value, structured so that the more properties you have with us, the less you pay."
+          lead="Exceptional value, structured so that the more properties you have with us, the less you pay. No fixed contract: leave any time with 30 days' notice."
         />
         <div data-reveal style={d(2)} className={GAP}>
           <PricingPlans initial="management" />
